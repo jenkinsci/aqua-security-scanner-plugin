@@ -158,6 +158,18 @@
             <failOnError>${maven.findbugs.failure.strict}</failOnError>
           </configuration>
         </plugin>
+        <plugin>
+          <!-- Parent pom 4.0 pins 1.8 (Groovy 1.6), which fails with ExceptionInInitializerError on JDK 17+. -->
+          <groupId>com.cloudbees</groupId>
+          <artifactId>maven-license-plugin</artifactId>
+          <version>1.17</version>
+        </plugin>
+        <plugin>
+          <!-- Parent pom 4.0 pins 4.0.0, which cannot analyse class files on JDK 17+. -->
+          <groupId>com.github.spotbugs</groupId>
+          <artifactId>spotbugs-maven-plugin</artifactId>
+          <version>4.8.6.6</version>
+        </plugin>
       </plugins>
     </pluginManagement>
   </build>
@@ -185,5 +197,20 @@
       <url>https://repo.jenkins-ci.org/public/</url>
     </pluginRepository>
   </pluginRepositories>
+
+  <profiles>
+    <!-- ci.jenkins.io builds on JDK 17/21. Jenkins core ${jenkins.version} (XStream, JenkinsRule)
+         reflects into JDK internals, so tests fail with InaccessibleObjectException unless these
+         packages are opened. Keeps the parent pom's surefire argLine; jacoco prepends its agent. -->
+    <profile>
+      <id>jdk9-plus-test-opens</id>
+      <activation>
+        <jdk>[9,)</jdk>
+      </activation>
+      <properties>
+        <argLine>-Xms768M -Xmx768M -Djava.awt.headless=true -XX:+HeapDumpOnOutOfMemoryError -XX:+TieredCompilation -XX:TieredStopAtLevel=1 --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.desktop/java.awt.font=ALL-UNNAMED</argLine>
+      </properties>
+    </profile>
+  </profiles>
 
 </project>
