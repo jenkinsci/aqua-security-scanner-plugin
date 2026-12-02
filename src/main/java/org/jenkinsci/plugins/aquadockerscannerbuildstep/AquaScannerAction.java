@@ -1,8 +1,11 @@
 package org.jenkinsci.plugins.aquadockerscannerbuildstep;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.model.Action;
 import hudson.model.Run;
 
+@SuppressFBWarnings(value = {"EI_EXPOSE_REP", "EI_EXPOSE_REP2"},
+        justification = "Run is a Jenkins model object owned by Jenkins; actions hold and expose it by reference")
 public class AquaScannerAction implements Action {
 
     private String resultsUrl;
