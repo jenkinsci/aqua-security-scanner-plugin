@@ -6,6 +6,17 @@ registries, for security vulnerabilities, using the API provided by
 
 ## Changelog:
 
+#### **Version 3.2.11 (Unreleased)**
+
+### Bug Fixes
+- **JENKINS-76372**: "Additional docker run options" (for example proxy `--env HTTP_PROXY=...` settings) were dropped for local image scans on Docker and rootless Podman since 3.2.7. They are now passed for every local scan, as they already were for hosted and docker-archive scans.
+- A job using Podman with a docker-archive image no longer shuts down the Jenkins controller; only that build fails.
+- Jobs saved before the "runtime directory" option existed no longer fail with "Scanning failed." because of a `NullPointerException`.
+- When the scanner prints only plain text (for example a proxy or connection error), the output is logged and the scanner's exit code is kept, so the non-compliance shell command runs as configured.
+
+### Upgrade Note
+- Local image scans now receive the global **Additional docker run options** on every container runtime. If that field holds runtime-specific flags (for example Podman-only `--userns=keep-id`), review it before upgrading, because Docker local scans will now receive them too.
+
 #### **Version 3.2.10 (August 6, 2025)**
 
 ### Security Fixes
