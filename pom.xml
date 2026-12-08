@@ -170,6 +170,12 @@
           <artifactId>spotbugs-maven-plugin</artifactId>
           <version>4.8.6.6</version>
         </plugin>
+        <plugin>
+          <!-- Parent pom 4.0 pins 0.8.5; JDK 17 support needs 0.8.7+, JDK 21 needs 0.8.11+. -->
+          <groupId>org.jacoco</groupId>
+          <artifactId>jacoco-maven-plugin</artifactId>
+          <version>0.8.12</version>
+        </plugin>
       </plugins>
     </pluginManagement>
   </build>

@@ -56,6 +56,10 @@ public class ScannerExecuter {
 			if(localToken == null){
 				localToken = Secret.fromString("");
 			}
+			// Jobs saved before runtimeDirectory existed deserialize it as null.
+			if(runtimeDirectory == null){
+				runtimeDirectory = "";
+			}
 
 			boolean isDocker = false;
 			if(containerRuntime.isEmpty() || "docker".equals(containerRuntime)) {
@@ -92,9 +96,10 @@ public class ScannerExecuter {
 			// If scan is of dockerarchive with podman, we don't support it.
 			ImageLocation location = ImageLocation.valueOf(locationType.toUpperCase());
 			if(Objects.equals(location, ImageLocation.DOCKERARCHIVE) && !isDocker) {
+				// Fail only this build; System.exit would stop the whole Jenkins controller.
 				listener.getLogger().println("Podman is not supported with docker-archive");
-				System.exit(1);
-			}				
+				return -1;
+			}
 
 			switch (location) {
 			case HOSTED:
@@ -251,12 +256,15 @@ public class ScannerExecuter {
 	}
 
 	//Read output save HTML and print stderr
-	private static void cleanBuildOutput(String scanOutput, FilePath target, TaskListener listener) {
+	static void cleanBuildOutput(String scanOutput, FilePath target, TaskListener listener) {
 
 		int htmlStart = scanOutput.indexOf("<!DOCTYPE html>");
 		if (htmlStart == -1)
 		{
+			// Plain-text output only (e.g. proxy/connection errors): log it and keep the
+			// scanner's exit code instead of failing on substring(0, -1).
 			listener.getLogger().println(scanOutput);
+			return;
 		}
 		listener.getLogger().println(scanOutput.substring(0,htmlStart));
 		int htmlEnd = scanOutput.lastIndexOf("</html>") + 7;
